@@ -4,32 +4,154 @@
 
 ## Introduction
 
-(Coming soon...)
+*League of Legends* is a team game in which two teams of five players each try to destroy the other team's base. The first kill of a game is called **first blood**, and fans and players often treat it as a sign of a strong start. This project asks a simple question about it:
+
+**Do teams that get first blood win a higher proportion of their games than teams that don't?**
+
+Knowing whether early kills are linked to winning matters to players, coaches, and viewers, because it tells us how much weight to put on the opening minutes of a game. The data comes from [Oracle's Elixir](https://oracleselixir.com/tools/downloads) and covers professional matches in 2022. It has **150,228 rows** and 165 columns, covering 12,519 games from 55 leagues. Each game has up to 12 rows: one for each of the 10 players and two summary rows, one for each team.
+
+These columns are relevant to the question:
+
+- `gameid`: identifier of the game. Each game has two team rows.
+- `position`: the role of the player in that row (`top`, `jng`, `mid`, `bot`, or `sup`), or `team` for the team summary rows.
+- `league`: the league the game was played in, such as LCK or LPL.
+- `firstblood`: whether the team got the first kill of the game.
+- `result`: whether the team won (1) or lost (0) the game.
 
 ## Data Cleaning and Exploratory Data Analysis
 
-(Coming soon...)
+I cleaned the data in these steps:
+
+1. **Kept only the team rows.** The question is about teams, and each team already has a summary row in every game (the rows where `position` is `team`). Keeping the player rows too would count every game five extra times for each team, so I removed them. This left 25,038 rows, two per game.
+2. **Kept only the relevant columns:** `gameid`, `league`, `side`, `gamelength`, `firstblood`, and `result`.
+3. **Dropped the two rows with a missing `firstblood`.** They belong to a single game, so we can't tell which team got first blood. This left 25,036 rows.
+4. **Converted `firstblood` and `result` to booleans.** They are stored as 0 and 1, but they record true or false facts (did the team get first blood, did it win).
+5. **Added a `minutes` column** by dividing `gamelength`, which is recorded in seconds, by 60.
+
+I did not drop the games that Oracle's Elixir labels as `partial`. For example, all LPL games are labeled that way, but the columns I use are never missing in them, and dropping them would have removed the LPL entirely.
+
+Here are the first rows of the cleaned DataFrame:
+
+| gameid                | league   | side   |   gamelength | firstblood   | result   |   minutes |
+|:----------------------|:---------|:-------|-------------:|:-------------|:---------|----------:|
+| ESPORTSTMNT01_2690210 | LCKC     | Blue   |         1713 | True         | False    |   28.55   |
+| ESPORTSTMNT01_2690210 | LCKC     | Red    |         1713 | False        | True     |   28.55   |
+| ESPORTSTMNT01_2690219 | LCKC     | Blue   |         2114 | False        | False    |   35.2333 |
+| ESPORTSTMNT01_2690219 | LCKC     | Red    |         2114 | True         | True     |   35.2333 |
+| 8401-8401_game_1      | LPL      | Blue   |         1365 | False        | True     |   22.75   |
+
+### Univariate analysis
+
+<iframe
+  src="assets/game-length.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+Game length is centered around 31 minutes, and the middle half of games last between about 28 and 35 minutes. The distribution has a longer tail on the right, with a few games lasting close to an hour, so long games are rare but do happen.
+
+### Bivariate analysis
+
+<iframe
+  src="assets/results-by-first-blood.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+Teams that got first blood won noticeably more games than they lost, while teams that did not get first blood lost more games than they won. This is the pattern we test formally in the hypothesis testing section.
+
+### Interesting aggregates
+
+| firstblood   |     mean |   count |
+|:-------------|---------:|--------:|
+| False        | 0.390413 |   12538 |
+| True         | 0.609938 |   12498 |
+
+This table groups teams by whether they got first blood. The `mean` column is the proportion of games won, so teams with first blood won about 61% of their games and teams without it won about 39%. This difference is the observed test statistic of about 0.22 that we use later.
 
 ## Assessment of Missingness
 
-(Coming soon...)
+**NMAR analysis.** I don't believe the column I analyzed, `pick1`, is NMAR, because its missingness is explained by another column in the dataset (`league`, see below). The column in this dataset I think is most likely to be NMAR is the ban columns, `ban1` through `ban5`, which are missing in about 1.5% of team rows. A ban may be blank because a team skipped that ban, which would make the missingness depend on the (non-)value itself. To check this, I would want the draft log or an indicator for skipped bans. With it, the missingness could be explained by another column, which would make it MAR.
+
+**Missingness dependency.** I analyzed `pick1`, the champion a team picked first, which is missing in about 18.6% of team rows. Both teams in a game are missing it at the same time. I ran two permutation tests, each with 1000 shuffles of the missingness labels and a significance level of 0.05.
+
+1. **Does the missingness of `pick1` depend on `league`?** The null hypothesis is that the distribution of `league` is the same when `pick1` is missing and when it is present, and the alternative is that the distributions are different. Since `league` is categorical, the test statistic is the total variation distance (TVD). The observed TVD was about 0.83, and the largest TVD from the shuffles was about 0.06, so the p-value was about 0. We reject the null hypothesis: the missingness of `pick1` depends on `league`, so it is MAR. In fact, `pick1` is missing in every game in several leagues, such as PGC, UPL, and LAS, which suggests that draft information was not recorded for those leagues.
+2. **Does the missingness of `pick1` depend on `towers`** (the number of towers a team destroyed)? The null hypothesis is that the distribution of `towers` is the same when `pick1` is missing and when it is present, and the alternative is that the distributions are different. Since `towers` is numerical, the test statistic is the Kolmogorov-Smirnov (K-S) statistic. The observed statistic was about 0.016 and the p-value was about 0.13, which is above 0.05, so we fail to reject the null hypothesis. We have no evidence that the missingness of `pick1` depends on `towers`, although this does not prove they are unrelated.
+
+<iframe
+  src="assets/missingness-league.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+The plot shows the empirical distribution of the TVD under the null hypothesis for the first test, with the observed TVD marked by the red line. The observed TVD is far from anything that shuffling produced.
 
 ## Hypothesis Testing
 
-(Coming soon...)
+- **Null hypothesis:** In the population, teams that get first blood and teams that don't win the same proportion of games, and the difference in our data is due to random chance.
+- **Alternative hypothesis:** In the population, teams that get first blood win a higher proportion of games than teams that don't.
+- **Test statistic:** The proportion of wins for teams with first blood minus the proportion of wins for teams without first blood. Large positive values favor the alternative hypothesis.
+- **Significance level:** 0.05.
+
+I chose a permutation test because we are comparing two groups of teams and don't know the distribution of the population. The one-sided alternative matches the question we want to answer, which is whether first blood is linked to winning *more*. The difference in win proportions is a natural measure of how much more often the first blood teams win.
+
+I shuffled the first blood labels 1000 times and computed the test statistic each time. In the actual data, teams with first blood won about 61% of their games and teams without it won about 39%, an observed difference of about 0.22. The largest difference from the shuffles was about 0.018, so the p-value was about 0. Therefore, I reject the null hypothesis, and the difference is statistically significant. However, this is an observational study, so I can't conclude that getting first blood causes teams to win, because there may be confounding factors, such as one team simply being stronger overall.
+
+<iframe
+  src="assets/first-blood-permutation.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 ## Framing a Prediction Problem
 
-(Coming soon...)
+I predict a player's **position** (`top`, `jng`, `mid`, `bot`, or `sup`) from their post-game statistics. This is a **multiclass classification** problem with five classes, and the response variable is `position`. I chose it because each role does a very different job (for example, junglers kill monsters and supports place vision wards), so the statistics from a game should carry information about the role.
+
+The metric is **accuracy**. The five positions are perfectly balanced in the data (25,034 rows each), so accuracy isn't misleading, and it treats all five positions equally. I chose it over the F1-score because with balanced classes there is no minority class to protect, and F1 would need a choice of how to average across five classes.
+
+At the time of prediction, the game is already over, so post-game statistics like kills, assists, damage, and vision score are information we would have. I did not use `champion` or any other column that directly names the role.
 
 ## Baseline Model
 
-(Coming soon...)
+My baseline is a decision tree classifier with a maximum depth of 5, built in a single `sklearn` `Pipeline`. It uses three features: vision score per minute (`vspm`) and monsters killed (`monsterkills`), which are quantitative and left as-is, and `league`, which is nominal and one hot encoded. That is 2 quantitative features, 0 ordinal features, and 1 nominal feature. I split the data into training and test sets and evaluated on the test set, which the model never saw during training.
+
+The baseline has an accuracy of about 64.3% on the test set (64.1% on the training set). That is far above the 20% we'd get by guessing, but it is still wrong for more than a third of players, so I don't think it is a good model yet. It uses only two statistics, and several other columns, like creep score and damage, tell roles apart too.
 
 ## Final Model
 
-(Coming soon...)
+I added two engineered features:
+
+- `assist_share`, which is assists divided by (kills + assists + 1). Supports and junglers tend to get many of their team's kills as assists, while the carry roles get more kills themselves, so this helps separate them.
+- `jungle_share`, which is monsters killed divided by (monsters killed + minions killed + 1). Junglers earn most of their gold from jungle monsters, while every other role earns it from lane minions, so this singles out the jungle role.
+
+I also gave the model more of the original columns, including `cspm`, `damageshare`, `wardsplaced`, `kills`, `deaths`, `assists`, `dpm`, `earned gpm`, and `minionkills`, because those capture things like how much farming, damage, and vision each role does.
+
+The final model is a **random forest classifier** (50 trees) in a single `Pipeline`. I used `GridSearchCV` with 3-fold cross-validation on the training set to tune two hyperparameters: `max_depth` (15, 20, or 30) and `min_samples_split` (2 or 20). Deeper trees can fit more complex patterns but tend to overfit, and a larger minimum split size makes each tree simpler. The best combination was `max_depth=30` and `min_samples_split=20`, with a mean validation accuracy of about 0.718. I used the same training and test sets as the baseline.
+
+The final model has a test accuracy of about **72.2%**, compared with 64.3% for the baseline. Its training accuracy is about 89%, so it overfits somewhat, but it still generalizes better to unseen players than the baseline does.
+
+To check that the random forest itself helps, I also tuned a single decision tree on the same features with the same kind of search. The best tree (max depth 10) reached a test accuracy of about 69.6%, which is lower than the random forest's 72.2%, so the random forest generalizes better.
 
 ## Fairness Analysis
 
-(Coming soon...)
+I tested whether my final model is less accurate for some players than for others.
+
+- **Group X:** players in the LPL. **Group Y:** players in the LCK.
+- **Evaluation metric:** accuracy, since the five positions are equally common.
+- **Null hypothesis:** The model is fair. Its accuracy for LPL players and LCK players is roughly the same, and any difference is due to random chance.
+- **Alternative hypothesis:** The model is unfair. Its accuracy for LPL players and LCK players is different.
+- **Test statistic:** The absolute difference in accuracy between LPL players and LCK players.
+- **Significance level:** 0.05.
+
+On the test set, the model had an accuracy of about 77.4% for LCK players (1,188 players) and 74.8% for LPL players (1,916 players), an observed difference of about 0.025. I ran a permutation test with 1000 shuffles of the league labels. The p-value was about 0.10, which is above 0.05, so I fail to reject the null hypothesis. The difference we saw is consistent with random chance, although this does not prove that the model is fair.
+
+<iframe
+  src="assets/fairness-permutation.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
