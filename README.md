@@ -111,15 +111,15 @@ I shuffled the first blood labels 1000 times and computed the test statistic eac
 
 I predict a player's **position** (`top`, `jng`, `mid`, `bot`, or `sup`) from their post-game stats. This is a **multiclass classification** problem including the five position classes and the response variable is `position`. I chose it because each position does a different role (ex: supports place vision wards and junglers kill monsters), so the stats from a game should carry information about the role.
 
-The metric is **accuracy**. The five positions are perfectly balanced in the data (25,034 rows each), so accuracy isn't misleading, and it treats all five positions egalitarianly. I chose it over usinng the F1-score as with balanced classes there is no minority class to protect, and F1 would require a choice of how to average across the five classes.
+The metric we focus on is **accuracy**, as the five positions are perfectly balanced in the data (with 25,034 rows each), so accuracy isn't misleading, and accuracy treats all five positions egalitarianly. I chose it over using the F1-score as my metric as with balanced classes there is no minority class to protect, and the F1 would have required a choice on how to average across the five classes.
 
-At the time of my prediction, the game is already long over, so post-game statistics like kills, assists, damage and vision score are information we would have avalible to us. I didn't use `champion` or any other column that directly names the role.
+At the time of my prediction the game is already long over so post-game stats such as  kills, assists, damage and vision score are all information we would have availible to us. I also didn't use `champion` or any other column that directly names the role.
 
 ## Baseline Model
 
-My baseline is a decision tree classifier with a max depth of 5, built in a single `sklearn` pipeline. It uses 3 features, which are vision score per minute (`vspm`) and monsters killed (`monsterkills`), which are  quantitative and left as-is, and `league`, which is nominal and one hot encoded. That makes it so there are 2 quantitative features, 0 ordinal features, and 1 nominal feature. I split the data into training and test sets and evaluated on the test set, which the model had never saw during training.
+My baseline is a decision tree classifier that has a max depth of 5 built in a single `sklearn` pipeline. It uses 3 features, which is the vision score per minute (`vspm`) and the monsters killed (`monsterkills`), which are quantitative and left as-is, and also `league`, which is nominal and one hot encoded. That makes it so there are 2 quantitative features, 0 ordinal features, and 1 nominal feature. I split the data into training and test sets and evaluated it on the test set, which the model had never seen during training.
 
-The baseline has an accuracy of about 64.3% on the test set, with 64.1% on the training set. That is far above the 20% we would have gotten by guessing, but it is still inocrrect for more than a third of players, so I don't think it is a good model yet. It uses only 2 statistics, and other columns such as creep score and damage, tell roles apart too.
+The baseline has an accuracy of around 64.3% on the test set, with 64.1% on the training set. That is far better than the 20% we would have gotten by guessing, but it is still incorrect for more than a third of players, which makes me think it is not a good model yet. 
 
 ## Final Model
 
