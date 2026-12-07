@@ -87,18 +87,18 @@ This table groups the teams by whether they got the first blood for their match.
   frameborder="0"
 ></iframe>
 
-The plot shows the empirical distribution of the TVD under the null hypothesis for the first test, with the observed TVD marked by the red line. The observed TVD is far from anything that shuffling produced.
+This plot shows the empirical distribution of the TVD under the null hypothesis for the first test, with the observed TVD shown with a red line. The observed TVD is far from anything that shuffling produced.
 
 ## Hypothesis Testing
 
-- **Null hypothesis:** In the population, teams that get first blood and teams that don't win the same proportion of games, and the difference in our data is due to random chance.
-- **Alternative hypothesis:** In the population, teams that get first blood win a higher proportion of games than teams that don't.
-- **Test statistic:** The proportion of wins for teams with first blood minus the proportion of wins for teams without first blood. Large positive values favor the alternative hypothesis.
+- **Null hypothesis:** In the population, the teams that get first blood and the teams that don't win the same proportion of games, and the difference in the data is due to random chance.
+- **Alternative hypothesis:** In the population, the teams that get first blood win a higher proportion of games than the teams that don't.
+- **Test statistic:** The proportion of wins for the teams with first blood minus the proportion of wins for the teams without first blood. Large positive values favor the alternative hypothesis.
 - **Significance level:** 0.05.
 
-I chose a permutation test because we are comparing two groups of teams and don't know the distribution of the population. The one-sided alternative matches the question we want to answer, which is whether first blood is linked to winning *more*. The difference in win proportions is a natural measure of how much more often the first blood teams win.
+I chose a permutation test because we are comparing two groups of teams and we don't know the distribution of the population. The one-sided alternative matches the question we want to try to answer, which is whether winning first blood is linked to winning *more* matches. The difference in win proportions is a natural measure of how much *more* the first blood teams win.
 
-I shuffled the first blood labels 1000 times and computed the test statistic each time. In the actual data, teams with first blood won about 61% of their games and teams without it won about 39%, an observed difference of about 0.22. The largest difference from the shuffles was about 0.018, so the p-value was about 0. Therefore, I reject the null hypothesis, and the difference is statistically significant. However, this is an observational study, so I can't conclude that getting first blood causes teams to win, because there may be confounding factors, such as one team simply being stronger overall.
+I shuffled the first blood labels 1000 times and computed the test statistic each time. We see in the actual data, teams with first blood won about 61% of their games, and teams without it won about 39%, which is an observed difference of about 0.22. The largest difference from the shuffles was about 0.018, so the p-value was around 0. Therefore I can reject the null hypothesis, as the difference is statistically significant. However, this is an observational study, so I can't conclude that getting first blood in-turn causes teams to win, because there may be additonal confounding factors, such as a team being simply more experienced overall.
 
 <iframe
   src="assets/first-blood-permutation.html"
