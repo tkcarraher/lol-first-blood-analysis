@@ -49,7 +49,7 @@ Here are the first rows of the cleaned DataFrame:
   frameborder="0"
 ></iframe>
 
-Game length is centered around 31 minutes, and the middle half of games last between about 28 and 35 minutes. The distribution has a longer tail on the right, with a few games lasting close to an hour, so long games are rare but do happen.
+Game length distribution is centered at around 31 minutes and the middle half of games last around about 28 and 35 minutes. The distribution has a longer tail on the right part, with a few games lasting close to 1 hour, so long games do happen but are rare.
 
 ### Bivariate analysis
 
@@ -60,7 +60,7 @@ Game length is centered around 31 minutes, and the middle half of games last bet
   frameborder="0"
 ></iframe>
 
-Teams that got first blood won noticeably more games than they lost, while teams that did not get first blood lost more games than they won. This is the pattern we test formally in the hypothesis testing section.
+In this analysis we see that teams that got the first blood won noticeably more games than they had lost, while the teams that didn't get first blood lost greater games than they won. This is the pattern we will test formally in the hypothesis testing section.
 
 ### Interesting aggregates
 
