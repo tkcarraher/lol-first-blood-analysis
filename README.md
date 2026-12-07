@@ -128,26 +128,26 @@ I added 2 engineered features:
 - `assist_share`: Which is assists divided by (kills+assists+1). Supports and junglers players tend to get many of their team's kills as assists, and the carry roles often get more kills themselves, so this helps to separate them.
 - `jungle_share`: Which is monsters killed divided by (monsters killed+minions killed+1). Junglers earn most of their gold from farming jungle monsters, while every other role earns it from lane minions, so this is able to single out the jungle role.
 
-I also gave the model more of the original columns, including `cspm`, `damageshare`, `wardsplaced`, `kills`, `deaths`, `assists`, `dpm`, `earned gpm`, and `minionkills`, because those capture things like how much farming, damage, and vision each role does.
+I also gave the model more of the original columns, `cspm`, `damageshare`, `wardsplaced`, `kills`, `deaths`, `assists`, `dpm`, `earned gpm`, and `minionkills`, as that data captures stats like how much farming, damage, and vision each role does.
 
-The final model is a **random forest classifier** (50 trees) in a single `Pipeline`. I used `GridSearchCV` with 3-fold cross-validation on the training set to tune two hyperparameters: `max_depth` (15, 20, or 30) and `min_samples_split` (2 or 20). Deeper trees can fit more complex patterns but tend to overfit, and a larger minimum split size makes each tree simpler. The best combination was `max_depth=30` and `min_samples_split=20`, with a mean validation accuracy of about 0.718. I used the same training and test sets as the baseline.
+The final model is a **random forest classifier** (50 trees) in a single Pipeline, and I used `GridSearchCV` with 3-fold cross-validation on the training set to tune 2 hyperparameters, `max_depth` (15, 20, or 30) and `min_samples_split` (2 or 20).  Deeper trees can fit more complex patterns but have a tendancy to overfit, and having a larger minimum split size makes each tree simpler, so I decided the best combination was `max_depth=30` and `min_samples_split=20`, with a mean validation accuracy of around 0.718, while using the same training and test sets as the baseline.
 
-The final model has a test accuracy of about **72.2%**, compared with 64.3% for the baseline. Its training accuracy is about 89%, so it overfits somewhat, but it still generalizes better to unseen players than the baseline does.
+The final model has a test accuracy of about **72.2%**, compared with **64.3%** for the baseline. Its training accuracy is about 89%, so it still overfits slightly, but it still generalizes better to unseen players then the baseline does.
 
-To check that the random forest itself helps, I also tuned a single decision tree on the same features with the same kind of search. The best tree (max depth 10) reached a test accuracy of about 69.6%, which is lower than the random forest's 72.2%, so the random forest generalizes better.
+To check that the random forest itself helps I also tuned a single decision tree using the same features with the same kind of search. The best tree (with a max depth of 10) reached a test accuracy of about 69.6%, which is lower than the random forest's 72.2%, so the random forest generalizes better.
 
 ## Fairness Analysis
 
-I tested whether my final model is less accurate for some players than for others.
+I also tested whether my final model is less accurate for some players than for others:
 
-- **Group X:** players in the LPL. **Group Y:** players in the LCK.
-- **Evaluation metric:** accuracy, since the five positions are equally common.
-- **Null hypothesis:** The model is fair. Its accuracy for LPL players and LCK players is roughly the same, and any difference is due to random chance.
-- **Alternative hypothesis:** The model is unfair. Its accuracy for LPL players and LCK players is different.
+- **Group X:** Players in the LPL. **Group Y:** Players in the LCK.
+- **Evaluation metric:** Testing accuracy, since the five positions are equally common.
+- **Null hypothesis:** The model is fair (Its accuracy for LPL players and LCK players is roughly the same, and any difference is due to random chance.)
+- **Alternative hypothesis:** The model is unfair (Its accuracy for LPL players and LCK players is different).
 - **Test statistic:** The absolute difference in accuracy between LPL players and LCK players.
 - **Significance level:** 0.05.
 
-On the test set, the model had an accuracy of about 77.4% for LCK players (1,188 players) and 74.8% for LPL players (1,916 players), an observed difference of about 0.025. I ran a permutation test with 1000 shuffles of the league labels. The p-value was about 0.10, which is above 0.05, so I fail to reject the null hypothesis. The difference we saw is consistent with random chance, although this does not prove that the model is fair.
+On the test set we saw the model had an accuracy of about 77.4% for LCK players (1,188 players overall) and 74.8% for LPL players (1,916 players ovarall), which shows an observed difference of about 0.025. I ran a permutation test with 1000 shuffles of the league labels, and the p-value was about 0.10, which is greater than 0.05, so in turn I fail to reject the null hypothesis. The difference we saw is consistent with random chance, which although does not prove that the model is fair.
 
 <iframe
   src="assets/fairness-permutation.html"
