@@ -4,31 +4,31 @@
 
 ## Introduction
 
-*League of Legends* is a team game in which two teams of five players each try to destroy the other team's base. The first kill of a game is called **first blood**, and fans and players often treat it as a sign of a strong start. This project asks a simple question about it:
+*League of Legends* is a Pvp game, where two teams of five players each try to destroy the opposing team's base. The first kill of a game is called **first blood* and people often treat it as a sign of a strong start/upper hand. This project asks a simple question:
 
 **Do teams that get first blood win a higher proportion of their games than teams that don't?**
 
-Knowing whether early kills are linked to winning matters to players, coaches, and viewers, because it tells us how much weight to put on the opening minutes of a game. The data comes from [Oracle's Elixir](https://oracleselixir.com/tools/downloads) and covers professional matches in 2022. It has **150,228 rows** and 165 columns, covering 12,519 games from 55 leagues. Each game has up to 12 rows: one for each of the 10 players and two summary rows, one for each team.
+Knowing whether early kills are linked to winning matters to everybody from, pro's, coaches, casual players, and viewers, because it tells us how much importance to put on the opening minutes of a game. The data comes from [Oracle's Elixir](https://oracleselixir.com/tools/downloads) and covers professional matches in 2022. The CSV file has **150,228 rows** and 165 columns, covering 12,519 games from 55 leagues. Each game has up to 12 rows: one for each of the 10 players and two summary rows, with one for each team.
 
-These columns are relevant to the question:
+These dataset columns are relevant to the question:
 
-- `gameid`: identifier of the game. Each game has two team rows.
-- `position`: the role of the player in that row (`top`, `jng`, `mid`, `bot`, or `sup`), or `team` for the team summary rows.
-- `league`: the league the game was played in, such as LCK or LPL.
-- `firstblood`: whether the team got the first kill of the game.
-- `result`: whether the team won (1) or lost (0) the game.
+- `gameid`: Game identifier. Each game has two team rows.
+- `position`: The role of the player (`top`, `jng`, `mid`, `bot`, or `sup`) or `team` for the team summary rows.
+- `league`: The league in which the game was played in (LCK or LPL).
+- `firstblood`: Whether the team got the first kill of the game.
+- `result`: Whether the team had won (1) or lost (0) the game.
 
 ## Data Cleaning and Exploratory Data Analysis
 
-I cleaned the data in these steps:
+I cleaned up the data:
 
-1. **Kept only the team rows.** The question is about teams, and each team already has a summary row in every game (the rows where `position` is `team`). Keeping the player rows too would count every game five extra times for each team, so I removed them. This left 25,038 rows, two per game.
-2. **Kept only the relevant columns:** `gameid`, `league`, `side`, `gamelength`, `firstblood`, and `result`.
-3. **Dropped the two rows with a missing `firstblood`.** They belong to a single game, so we can't tell which team got first blood. This left 25,036 rows.
-4. **Converted `firstblood` and `result` to booleans.** They are stored as 0 and 1, but they record true or false facts (did the team get first blood, did it win).
-5. **Added a `minutes` column** by dividing `gamelength`, which is recorded in seconds, by 60.
+1. **Kept only the team rows.** The question is focused on teams, and each team already had its own summary row in every game (the rows where `position` is `team`). Keeping the player rows would be unnceccesary and add more unneeded data so I removed them. This left 25,038 rows, two per game.
+2. **Kept only the relevant columns:** Columns `gameid`, `league`, `side`, `gamelength`, `firstblood`, and `result`.
+3. **Dropped the two rows with a missing `firstblood`.** They are not part of the scope of the project as they belong to a single game, where there is no way to tell which team got first blood so Unnecessary. This resulted in 25,036 rows.
+4. **Standardized `firstblood` and `result` to booleans.** They are stored as 0 and 1, but in context they make more sense as true and false (context like "did the team get first blood").
+5. **Added a `minutes` column** by dividing `gamelength`, which is in seconds, by 60 to get minutes.
 
-I did not drop the games that Oracle's Elixir labels as `partial`. For example, all LPL games are labeled that way, but the columns I use are never missing in them, and dropping them would have removed the LPL entirely.
+Also I didn't drop the games that is labelled as `partial`. Since all LPL games are labeled like that, and the columns I use are never missing and I wanted to keep the LPL data.
 
 Here are the first rows of the cleaned DataFrame:
 
