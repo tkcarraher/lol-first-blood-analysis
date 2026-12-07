@@ -22,7 +22,7 @@ These dataset columns are relevant to the question:
 
 I cleaned up the data:
 
-1. **Kept only the team rows.** The question is focused on teams, and each team already had its own summary row in every game (the rows where `position` is `team`). Keeping the player rows would be unnceccesary and add more unneeded data so I removed them. This left 25,038 rows, two per game.
+1. **Kept only the team rows.** The question is focused on teams, and each team already had its own summary row in every game (the rows where `position` is `team`). Keeping the player rows would be unnecessary and add more unneeded data so I removed them. This left 25,038 rows, two per game.
 2. **Kept only the relevant columns:** Columns `gameid`, `league`, `side`, `gamelength`, `firstblood`, and `result`.
 3. **Dropped the two rows with a missing `firstblood`.** They are not part of the scope of the project as they belong to a single game, where there is no way to tell which team got first blood so Unnecessary. This resulted in 25,036 rows.
 4. **Standardized `firstblood` and `result` to booleans.** They are stored as 0 and 1, but in context they make more sense as true and false (context like "did the team get first blood").
@@ -98,7 +98,7 @@ This plot shows the empirical distribution of the TVD under the null hypothesis 
 
 I chose a permutation test because we are comparing two groups of teams and we don't know the distribution of the population. The one-sided alternative matches the question we want to try to answer, which is whether winning first blood is linked to winning *more* matches. The difference in win proportions is a natural measure of how much *more* the first blood teams win.
 
-I shuffled the first blood labels 1000 times and computed the test statistic each time. We see in the actual data, teams with first blood won about 61% of their games, and teams without it won about 39%, which is an observed difference of about 0.22. The largest difference from the shuffles was about 0.018, so the p-value was around 0. Therefore I can reject the null hypothesis, as the difference is statistically significant. However, this is an observational study, so I can't conclude that getting first blood in-turn causes teams to win, because there may be additonal confounding factors, such as a team being simply more experienced overall.
+I shuffled the first blood labels 1000 times and computed the test statistic each time. We see in the actual data, teams with first blood won about 61% of their games, and teams without it won about 39%, which is an observed difference of about 0.22. The largest difference from the shuffles was about 0.018, so the p-value was around 0. Therefore I can reject the null hypothesis, as the difference is statistically significant. However, this is an observational study, so I can't conclude that getting first blood in-turn causes teams to win, because there may be additional confounding factors, such as a team being simply more experienced overall.
 
 <iframe
   src="assets/first-blood-permutation.html"
@@ -113,7 +113,7 @@ I predict a player's **position** (`top`, `jng`, `mid`, `bot`, or `sup`) from th
 
 The metric we focus on is **accuracy**, as the five positions are perfectly balanced in the data (with 25,034 rows each), so accuracy isn't misleading, and accuracy treats all five positions egalitarianly. I chose it over using the F1-score as my metric as with balanced classes there is no minority class to protect, and the F1 would have required a choice on how to average across the five classes.
 
-At the time of my prediction the game is already long over so post-game stats such as  kills, assists, damage and vision score are all information we would have availible to us. I also didn't use `champion` or any other column that directly names the role.
+At the time of my prediction the game is already long over so post-game stats such as  kills, assists, damage and vision score are all information we would have available to us. I also didn't use `champion` or any other column that directly names the role.
 
 ## Baseline Model
 
@@ -130,7 +130,7 @@ I added 2 engineered features:
 
 I also gave the model more of the original columns, `cspm`, `damageshare`, `wardsplaced`, `kills`, `deaths`, `assists`, `dpm`, `earned gpm`, and `minionkills`, as that data captures stats like how much farming, damage, and vision each role does.
 
-The final model is a **random forest classifier** (50 trees) in a single Pipeline, and I used `GridSearchCV` with 3-fold cross-validation on the training set to tune 2 hyperparameters, `max_depth` (15, 20, or 30) and `min_samples_split` (2 or 20).  Deeper trees can fit more complex patterns but have a tendancy to overfit, and having a larger minimum split size makes each tree simpler, so I decided the best combination was `max_depth=30` and `min_samples_split=20`, with a mean validation accuracy of around 0.718, while using the same training and test sets as the baseline.
+The final model is a **random forest classifier** (50 trees) in a single Pipeline, and I used `GridSearchCV` with 3-fold cross-validation on the training set to tune 2 hyperparameters, `max_depth` (15, 20, or 30) and `min_samples_split` (2 or 20).  Deeper trees can fit more complex patterns but have a tendency to overfit, and having a larger minimum split size makes each tree simpler, so I decided the best combination was `max_depth=30` and `min_samples_split=20`, with a mean validation accuracy of around 0.718, while using the same training and test sets as the baseline.
 
 The final model has a test accuracy of about **72.2%**, compared with **64.3%** for the baseline. Its training accuracy is about 89%, so it still overfits slightly, but it still generalizes better to unseen players then the baseline does.
 
@@ -147,7 +147,7 @@ I also tested whether my final model is less accurate for some players than for 
 - **Test statistic:** The absolute difference in accuracy between LPL players and LCK players.
 - **Significance level:** 0.05.
 
-On the test set we saw the model had an accuracy of about 77.4% for LCK players (1,188 players overall) and 74.8% for LPL players (1,916 players ovarall), which shows an observed difference of about 0.025. I ran a permutation test with 1000 shuffles of the league labels, and the p-value was about 0.10, which is greater than 0.05, so in turn I fail to reject the null hypothesis. The difference we saw is consistent with random chance, which although does not prove that the model is fair.
+On the test set we saw the model had an accuracy of about 77.4% for LCK players (1,188 players overall) and 74.8% for LPL players (1,916 players overall), which shows an observed difference of about 0.025. I ran a permutation test with 1000 shuffles of the league labels, and the p-value was about 0.10, which is greater than 0.05, so in turn I fail to reject the null hypothesis. The difference we saw is consistent with random chance, which although does not prove that the model is fair.
 
 <iframe
   src="assets/fairness-permutation.html"
